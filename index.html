@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy-First Password Checker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 400px; margin: 0 auto; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
+        .strength-meter { height: 10px; width: 100%; background: #eee; border-radius: 5px; }
+        .bar { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <h2>Password Security Checker</h2>
+    <p><small>100% Secure: Your password never leaves your device.</small></p>
+    
+    <input type="password" id="passwordInput" placeholder="Type a password...">
+    
+    <div class="strength-meter">
+        <div id="progressBar" class="bar"></div>
+    </div>
+    
+    <p id="feedback"></p>
+    <p id="crackTime"></p>
+
+    <script>
+        const passwordInput = document.getElementById('passwordInput');
+        const progressBar = document.getElementById('progressBar');
+        const feedback = document.getElementById('feedback');
+        const crackTime = document.getElementById('crackTime');
+
+        const colors = ['#ff4d4d', '#ff9933', '#ffcc00', '#99cc33', '#66cc00'];
+        const labels = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            if (!password) {
+                progressBar.style.width = '0%';
+                feedback.innerText = '';
+                crackTime.innerText = '';
+                return;
+            }
+
+            // Run zxcvbn analysis completely locally
+            const result = zxcvbn(password);
+            const score = result.score; // Returns 0 to 4
+
+            // Update UI
+            progressBar.style.width = ((score + 1) * 20) + '%';
+            progressBar.style.background = colors[score];
+            feedback.innerText = `Strength: ${labels[score]}`;
+            
+            // Show estimated crack time
+            const displayTime = result.crack_times_display.offline_fast_hashing_1e10_per_second;
+            crackTime.innerText = `Estimated crack time: ${displayTime}`;
+        });
+    </script>
+</body>
+</html>
